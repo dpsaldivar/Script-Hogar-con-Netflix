@@ -1,74 +1,84 @@
 (() => {
-    // 1. Selectores de elementos nativos de Netflix y cookies que se ocultarán por CSS
     const ocultos = '#onetrust-consent-sdk,.onetrust-pc-container,#optanon-popup-bg,div[role="dialog"].default-ltr-yhcdbf-cache-1bezb6l.e1ih54e40,[component="div"].nf-modal,.PlayerControlsNeoBackdrop,.watch-video--controls-container,[data-uia="controls-container"]';
-
-    // Helpers rápidos para crear íconos SVG y elementos HTML con propiedades
-    const svg = (d, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const svg = (d, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const el = (t, p = {}) => Object.assign(document.createElement(t), p);
 
-    // 2. Inyección de estilos CSS (oculta controles originales y define nuestra interfaz flotante)
-    document.documentElement.append(el('style', { textContent: `
-        ${ocultos},video::-webkit-media-controls{display:none!important;opacity:0!important;pointer-events:none!important;z-index:-9999!important}
-        video{pointer-events:auto!important;cursor:default!important}
-        .nx-ui{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;pointer-events:auto;z-index:2147483647}
-        .nx-ui.show{opacity:1;visibility:visible}
-        .nx-panel{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px}
-        .nx-btn{background:rgba(0,0,0,.2)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;border-radius:50%!important;width:55px!important;height:55px!important;font:700 13px sans-serif!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 4px 15px rgba(0,0,0,.4);transition:.2s;padding:0!important}
-        .nx-btn-main{width:65px!important;height:65px!important;font-size:16px!important;background:rgba(0,0,0,.25)!important}
-        .nx-btn-sm{width:41px!important;height:41px!important;font-size:11px!important}
-        .nx-btn:hover{background:rgba(255,255,255,.15)!important;border-color:rgba(255,255,255,.4)!important;transform:scale(1.06)}
-        .nx-btn:active{transform:scale(.94)}
-        .nx-next{position:fixed!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important}
-        .nx-next:hover{transform:translateY(-50%) scale(1.06)!important}
-        .nx-next:active{transform:translateY(-50%) scale(.94)!important}
-        .nx-home{position:fixed!important;left:24px!important;top:24px!important}
-        .nx-tip{position:absolute;top:50%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 12px;border-radius:6px;font:500 13px Netflix Sans,Helvetica Neue,Segoe UI,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transition:.2s;box-shadow:0 4px 15px rgba(0,0,0,.4)}
-        .nx-next .nx-tip{right:68px;transform:translateY(-50%) translateX(6px)}
-        .nx-home .nx-tip{left:68px;transform:translateY(-50%) translateX(-6px)}
-        .nx-btn:hover .nx-tip{opacity:1;transform:translateY(-50%) translateX(0)}
-        .nx-bar{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);width:82%;max-width:1100px;display:flex;align-items:center;gap:14px;font:600 13px Netflix Sans,Helvetica Neue,Segoe UI,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);user-select:none}
-        .nx-track{flex:1;height:6px;background:rgba(255,255,255,.25);border-radius:99px;cursor:pointer;transition:height .15s}
-        .nx-track:hover{height:10px}
-        .nx-fill{height:100%;width:0%;background:#e50914;border-radius:99px;pointer-events:none;position:relative}
-        .nx-fill::after{content:'';position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:#e50914;opacity:0;transition:opacity .15s}
-        .nx-track:hover .nx-fill::after{opacity:1}
-        .nx-fs{background:none;border:none;color:#fff;cursor:pointer;padding:4px;display:flex;opacity:.85;transition:.15s}
-        .nx-fs:hover{opacity:1;transform:scale(1.12)}
-    `}));
+    // 1. Estilos CSS (inyección única)
+    if (!document.getElementById('nx-opt-css')) {
+        document.documentElement.append(el('style', { id: 'nx-opt-css', textContent: `
+            ${ocultos},video::-webkit-media-controls{display:none!important;opacity:0!important;pointer-events:none!important;z-index:-9999!important}
+            video{pointer-events:auto!important;cursor:default!important}
+            .nx-ui{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;pointer-events:auto;z-index:2147483647}
+            .nx-ui.show{opacity:1;visibility:visible}
+            .nx-panel,.nx-bar{position:fixed;left:50%;transform:translateX(-50%);display:flex;align-items:center}
+            .nx-panel{bottom:70px;gap:18px}
+            .nx-btn{background:rgba(0,0,0,.2)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;border-radius:50%!important;width:55px!important;height:55px!important;font:700 13px sans-serif!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 4px 15px rgba(0,0,0,.4);transition:.2s;padding:0!important}
+            .nx-btn-main{width:65px!important;height:65px!important;font-size:16px!important;background:rgba(0,0,0,.25)!important}
+            .nx-btn-sm{width:41px!important;height:41px!important;font-size:11px!important}
+            .nx-btn:hover{background:rgba(255,255,255,.15)!important;border-color:rgba(255,255,255,.4)!important;transform:scale(1.06)}
+            .nx-btn:active{transform:scale(.94)}
+            .nx-next{position:fixed!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important}
+            .nx-next:hover{transform:translateY(-50%) scale(1.06)!important}
+            .nx-next:active{transform:translateY(-50%) scale(.94)!important}
+            .nx-home{position:fixed!important;left:24px!important;top:24px!important}
+            .nx-tip,.nx-bar,.nx-menu{font:500 13px Netflix Sans,Helvetica Neue,Segoe UI,sans-serif;color:#fff}
+            .nx-tip{position:absolute;top:50%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:.2s;box-shadow:0 4px 15px rgba(0,0,0,.4)}
+            .nx-next .nx-tip{right:68px;transform:translateY(-50%) translateX(6px)}
+            .nx-home .nx-tip{left:68px;transform:translateY(-50%) translateX(-6px)}
+            .nx-btn:hover .nx-tip{opacity:1;transform:translateY(-50%) translateX(0)}
+            .nx-bar{bottom:36px;width:82%;max-width:1100px;gap:14px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8);user-select:none}
+            .nx-track{flex:1;height:6px;background:rgba(255,255,255,.25);border-radius:99px;cursor:pointer;transition:height .15s}
+            .nx-track:hover{height:10px}
+            .nx-fill{height:100%;width:0%;background:#e50914;border-radius:99px;pointer-events:none;position:relative}
+            .nx-fill::after{content:'';position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:#e50914;opacity:0;transition:opacity .15s}
+            .nx-track:hover .nx-fill::after{opacity:1}
+            .nx-ico{background:none;border:none;color:#fff;cursor:pointer;padding:4px;display:flex;opacity:.85;transition:.15s}
+            .nx-ico:hover{opacity:1;transform:scale(1.12)}
+            .nx-menu{position:fixed;bottom:78px;right:9%;background:rgba(15,15,15,.96);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:14px;display:none;gap:18px;z-index:2147483647;box-shadow:0 8px 30px rgba(0,0,0,.75)}
+            .nx-menu.open{display:flex}
+            .nx-col{min-width:155px;max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+            .nx-col::-webkit-scrollbar{width:5px}
+            .nx-col::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:99px}
+            .nx-col h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.55);padding:0 8px}
+            .nx-opt{background:none;border:none;color:#ddd;text-align:left;padding:6px 10px;border-radius:6px;cursor:pointer;font:inherit;white-space:nowrap}
+            .nx-opt:hover{background:rgba(255,255,255,.12);color:#fff}
+            .nx-opt.act{color:#e50914;font-weight:700}
+        `}));
+    }
 
-    // Variables de estado: temporizador de ocultado, cursor sobre controles, ruta actual y límite de auto-play
-    let timer, hover = false, url = '', autoPlayEnd = 0;
+    // 2. Estado y helpers principales
+    let hideTimer = null, autoTimer = null, bootTimer = null, hover = false, url = '', ui = null;
 
-    // 3. Acceso seguro a la sesión activa de la API interna del reproductor de Netflix
     const getApi = () => {
         try {
-            const vp = netflix.appContext.state.playerApp.getAPI().videoPlayer;
-            return vp.getVideoPlayerBySessionId(vp.getAllPlayerSessionIds()[0]);
+            const vp = window.netflix?.appContext?.state?.playerApp?.getAPI()?.videoPlayer;
+            return vp?.getVideoPlayerBySessionId(vp.getAllPlayerSessionIds()[0]) || null;
         } catch { return null; }
     };
 
-    // Convierte milisegundos a formato legible (M:SS o H:MM:SS)
     const fmt = ms => {
         const s = Math.max(0, ms / 1000 | 0), h = s / 3600 | 0, m = (s % 3600) / 60 | 0;
         return (h ? `${h}:` : '') + `${String(m).padStart(h ? 2 : 1, '0')}:${String(s % 60).padStart(2, '0')}`;
     };
 
-    // 4. Control sincronizado de visibilidad (1s al mover ratón, 2s al hacer clic, fijo en hover)
-    const toggleUI = (ms = 1000) => {
-        if (!location.pathname.includes('/watch/')) return;
-        const els = document.querySelectorAll('.nx-ui');
-        els.forEach(e => e.classList.add('show'));
-        clearTimeout(timer);
-        if (!hover) timer = setTimeout(() => !hover && els.forEach(e => e.classList.remove('show')), ms);
+    const setVis = show => {
+        if (!ui) return;
+        ui.vis.forEach(n => n.classList.toggle('show', show));
+        show ? syncBar() : ui.menu.classList.remove('open');
     };
 
-    // Pausa el ocultado automático mientras el puntero esté encima de un control
+    const toggleUI = (ms = 1000) => {
+        if (!ui) return;
+        setVis(true);
+        clearTimeout(hideTimer);
+        if (!hover && !ui.menu.classList.contains('open')) hideTimer = setTimeout(() => !hover && setVis(false), ms);
+    };
+
     const bindHover = node => Object.assign(node, {
-        onmouseenter: () => { hover = true; clearTimeout(timer); toggleUI(); },
+        onmouseenter: () => { hover = true; clearTimeout(hideTimer); setVis(true); },
         onmouseleave: () => { hover = false; toggleUI(1000); }
     });
 
-    // Constructor genérico de botones con protección contra clics propagados y extensión de 2s
     const btn = (html, cls, fn, lbl = '', reqApi = true) => {
         const b = el('button', { className: `nx-btn ${cls}`, innerHTML: html });
         if (lbl) b.ariaLabel = lbl;
@@ -76,88 +86,132 @@
         return b;
     };
 
-    // Calcula el salto relativo en milisegundos sin bajar de 0
     const salto = seg => a => a.seek(Math.max(0, a.getCurrentTime() + seg * 1000));
+    // Renderiza listas de Audio y Subtítulos en lote
+    const renderMenu = () => {
+        const a = getApi();
+        if (!a || !ui) return;
+        const armarCol = (titulo, lista, activaId, aplicar) => {
+            const col = el('div', { className: 'nx-col', innerHTML: `<h4>${titulo}</h4>` });
+            col.append(...(lista || []).map(tr => el('button', {
+                className: `nx-opt ${tr.trackId === activaId ? 'act' : ''}`,
+                textContent: tr.displayName,
+                onclick: e => { e.stopPropagation(); aplicar(tr); renderMenu(); }
+            })));
+            return col;
+        };
+        ui.menu.replaceChildren(
+            armarCol('Audio', a.getAudioTrackList(), a.getAudioTrack()?.trackId, tr => a.setAudioTrack(tr)),
+            armarCol('Subtítulos', a.getTimedTextTrackList(), a.getTimedTextTrack()?.trackId, tr => {
+                a.setTimedTextTrack(tr);
+                a.setTimedTextVisibility(tr.displayName !== 'Desactivados');
+            })
+        );
+    };
 
-    // 5. Inicialización y limpieza según la ruta de navegación (/watch/ vs catálogo)
-    const init = () => {
-        // Si salimos del reproductor, limpia toda la interfaz personalizada
-        if (!location.pathname.includes('/watch/')) {
-            document.querySelectorAll('.nx-ui').forEach(e => e.remove());
-            return (url = '', hover = false);
-        }
-
-        // Si entramos a un episodio nuevo, activa la ventana de 10s para despausar automáticamente
-        if (location.pathname !== url) { url = location.pathname; autoPlayEnd = Date.now() + 10000; }
-
-        // Asegura que la barra nativa del navegador permanezca desactivada
-        const vid = document.querySelector('video');
-        vid?.removeAttribute('controls');
-
-        // Construye los controles una sola vez por sesión de reproducción
-        if (!document.querySelector('.nx-panel') && document.body) {
-            // Panel central inferior: -10s, -30s, Play/Pausa, +30s, +10s
-            const panel = bindHover(el('div', { className: 'nx-ui nx-panel' }));
-            const bPlay = btn(vid?.paused ? '▶' : '❚❚', 'nx-btn-main', (a, b) => {
-                autoPlayEnd = 0; // Cancela auto-play si el usuario pausa manualmente
-                a.isPaused() ? (a.play(), b.textContent = '❚❚') : (a.pause(), b.textContent = '▶');
-            });
-
-            // Sincroniza el ícono Play/Pausa con el estado real del elemento <video>
-            if (vid) { vid.onplay = () => bPlay.textContent = '❚❚'; vid.onpause = () => bPlay.textContent = '▶'; }
-
-            panel.append(btn('-10s', 'nx-btn-sm', salto(-10)), btn('-30s', '', salto(-30)), bPlay, btn('+30s', '', salto(30)), btn('+10s', 'nx-btn-sm', salto(10)));
-
-            // Botón lateral derecho: adelanta a los últimos 15s y dispara la transición al siguiente capítulo
-            const bNext = bindHover(btn(`${svg('<polyline points="9 18 15 12 9 6"/>')}<span class="nx-tip">Siguiente episodio</span>`, 'nx-ui nx-next', a => {
-                a.seek(a.getDuration() - 15000);
-                setTimeout(() => a.playNextEpisode().catch(() => document.querySelector('[data-uia*="next-episode"]')?.click()), 1000);
-            }, 'Siguiente episodio'));
-
-            // Botón superior izquierdo: sale de pantalla completa (si aplica) y regresa al inicio
-            const bHome = bindHover(btn(`${svg('<polyline points="15 18 9 12 15 6"/>')}<span class="nx-tip">Volver al inicio</span>`, 'nx-ui nx-home', () => {
-                document.fullscreenElement && document.exitFullscreen().catch(() => {});
-                location.href = 'https://netflix.com';
-            }, 'Volver al inicio', false));
-
-            // Barra de tiempo interactiva y botón de pantalla completa
-            const bar = bindHover(el('div', {
-                className: 'nx-ui nx-bar',
-                innerHTML: `<span>0:00</span><div class="nx-track"><div class="nx-fill"></div></div><span>0:00</span><button class="nx-fs" aria-label="Pantalla completa">${svg('<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>', 18)}</button>`
-            }));
-
-            const [tCur, track, fill, tDur, bFs] = [bar.children[0], bar.children[1], bar.children[1].firstChild, bar.children[2], bar.children[3]];
-
-            // Permite saltar a cualquier punto al hacer clic sobre la barra roja
-            track.onclick = e => {
-                e.stopPropagation(); toggleUI(2000);
-                const a = getApi(), r = track.getBoundingClientRect();
-                if (a) a.seek(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * a.getDuration());
-            };
-
-            // Alterna el modo pantalla completa
-            bFs.onclick = e => { e.stopPropagation(); toggleUI(2000); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); };
-
-            document.body.append(panel, bNext, bHome, bar);
-
-            // 6. Bucle cada 250ms: gestiona el auto-despausado inicial y actualiza la barra de tiempo
-            setInterval(() => {
-                if (location.pathname !== url && location.pathname.includes('/watch/')) { url = location.pathname; autoPlayEnd = Date.now() + 10000; }
-                const a = getApi(), v = document.querySelector('video');
-                if (Date.now() < autoPlayEnd) {
-                    a?.isPaused() && a.play();
-                    v?.paused && v.play().catch(() => {});
-                    if (v && !v.paused) bPlay.textContent = '❚❚';
-                }
-                if (!bar.classList.contains('show') || !a) return;
-                const cur = a.getCurrentTime(), dur = a.getDuration();
-                if (dur > 0) { fill.style.width = `${(cur / dur) * 100}%`; tCur.textContent = fmt(cur); tDur.textContent = fmt(dur); }
-            }, 250);
+    const syncBar = () => {
+        const a = ui?.bar.classList.contains('show') ? getApi() : null, dur = a?.getDuration();
+        if (dur > 0) {
+            const cur = a.getCurrentTime();
+            ui.fill.style.width = `${(cur / dur) * 100}%`;
+            ui.tCur.textContent = fmt(cur);
+            ui.tDur.textContent = fmt(dur);
         }
     };
 
-    // Ejecución inicial, vigilancia de cambios en el DOM de Netflix y detección de movimiento del ratón
-    init();
-    new MutationObserver(init).observe(document.documentElement, { childList: true, subtree: true });
-    document.addEventListener('mousemove', () => toggleUI(1000), { passive: true });
+    // Despausa en los primeros 10s con respaldo anti-bloqueo
+    const startAutoPlay = () => {
+        clearInterval(autoTimer);
+        const end = Date.now() + 10000;
+        autoTimer = setInterval(() => {
+            if (!ui || Date.now() > end) return clearInterval(autoTimer);
+            const a = getApi(), v = document.querySelector('video');
+            a?.isPaused() && a.play();
+            if (v?.paused) v.play().catch(() => { v.muted = true; v.play().then(() => setTimeout(() => v.muted = false, 300)).catch(() => {}); });
+            if (v && !v.paused) ui.bPlay.textContent = '❚❚';
+        }, 400);
+    };
+
+    const destruir = () => {
+        if (!ui) return;
+        ui.all.forEach(n => n.remove());
+        clearTimeout(hideTimer);
+        clearInterval(autoTimer);
+        ui = null; url = ''; hover = false;
+    };
+
+    // 3. Delegación global de eventos
+    document.addEventListener('play', e => ui && e.target.tagName === 'VIDEO' && (ui.bPlay.textContent = '❚❚'), true);
+    document.addEventListener('pause', e => ui && e.target.tagName === 'VIDEO' && (ui.bPlay.textContent = '▶'), true);
+    document.addEventListener('timeupdate', e => ui && e.target.tagName === 'VIDEO' && syncBar(), true);
+    document.addEventListener('mousemove', () => ui && toggleUI(1000), { passive: true });
+    document.addEventListener('click', () => ui?.menu.classList.contains('open') && ui.menu.classList.remove('open'));
+
+    // 4. Construcción de la interfaz
+    const init = () => {
+        const path = location.pathname;
+        if (!path.includes('/watch/')) return destruir();
+        if (path !== url) { url = path; if (ui) startAutoPlay(); }
+        if (ui || !document.body) return;
+
+        const vid = document.querySelector('video');
+        vid?.removeAttribute('controls');
+
+        const panel = bindHover(el('div', { className: 'nx-ui nx-panel' }));
+        const bPlay = btn(vid?.paused ? '▶' : '❚❚', 'nx-btn-main', (a, b) => {
+            clearInterval(autoTimer);
+            a.isPaused() ? (a.play(), b.textContent = '❚❚') : (a.pause(), b.textContent = '▶');
+        });
+        panel.append(btn('-10s', 'sm', salto(-10)), btn('-30s', '', salto(-30)), bPlay, btn('+30s', '', salto(30)), btn('+10s', 'sm', salto(10)));
+
+        const bNext = bindHover(btn(`${svg('<polyline points="9 18 15 12 9 6"/>')}<span class="nx-tip">Siguiente episodio</span>`, 'nx-ui nx-next', a => {
+            a.seek(a.getDuration() - 15000);
+            setTimeout(() => a.playNextEpisode().catch(() => document.querySelector('[data-uia*="next-episode"]')?.click()), 1000);
+        }, 'Siguiente episodio'));
+
+        const bHome = bindHover(btn(`${svg('<polyline points="15 18 9 12 15 6"/>')}<span class="nx-tip">Volver al inicio</span>`, 'nx-ui nx-home', () => {
+            document.fullscreenElement?.exitFullscreen?.().catch(() => {});
+            location.href = 'https://netflix.com';
+        }, 'Volver al inicio', false));
+
+        const menu = bindHover(el('div', { className: 'nx-menu', onclick: e => e.stopPropagation() }));
+        const bar = bindHover(el('div', {
+            className: 'nx-ui nx-bar',
+            innerHTML: `<span>0:00</span><div class="nx-track"><div class="nx-fill"></div></div><span>0:00</span><button class="nx-ico" aria-label="Audio y subtítulos">${svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', 18)}</button><button class="nx-ico" aria-label="Pantalla completa">${svg('<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>', 18)}</button>`
+        }));
+        const [tCur, track, tDur, bSub, bFs] = bar.children;
+
+        track.onclick = e => {
+            e.stopPropagation(); toggleUI(2000);
+            const a = getApi(), r = track.getBoundingClientRect();
+            if (a) a.seek(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * a.getDuration());
+        };
+        bSub.onclick = e => {
+            e.stopPropagation();
+            const abrir = !menu.classList.contains('open');
+            if (abrir) renderMenu();
+            menu.classList.toggle('open', abrir);
+            toggleUI(2000);
+        };
+        bFs.onclick = e => { e.stopPropagation(); toggleUI(2000); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); };
+
+        document.body.append(panel, bNext, bHome, menu, bar);
+        ui = { vis: [panel, bNext, bHome, bar], all: [panel, bNext, bHome, menu, bar], bPlay, bar, fill: track.firstChild, tCur, tDur, menu };
+        startAutoPlay();
+    };
+
+    // 5. Detector ligero de rutas (cero escaneo de DOM e intervalos ociosos)
+    const checkRoute = () => {
+        init();
+        if (location.pathname.includes('/watch/') && !ui) {
+            if (!bootTimer) bootTimer = setInterval(() => { init(); if (ui || !location.pathname.includes('/watch/')) { clearInterval(bootTimer); bootTimer = null; } }, 500);
+        } else if (bootTimer) { clearInterval(bootTimer); bootTimer = null; }
+    };
+
+    ['pushState', 'replaceState'].forEach(fn => {
+        const orig = history[fn];
+        history[fn] = function () { const r = orig.apply(this, arguments); checkRoute(); return r; };
+    });
+    window.addEventListener('popstate', checkRoute);
+    checkRoute();
 })();
